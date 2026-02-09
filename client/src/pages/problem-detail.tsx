@@ -8,10 +8,12 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { CodeEditor } from "@/components/code-editor";
 import { Clock, Database, CheckCircle2, XCircle, AlertCircle } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { useToast } from "@/hooks/use-toast";
 
 export default function ProblemDetail() {
   const [, params] = useRoute("/problems/:id");
   const id = Number(params?.id);
+  const { toast } = useToast();
   
   const { data: problem, isLoading } = useProblem(id);
   const { data: submissions } = useSubmissions(undefined, id);
@@ -26,6 +28,29 @@ export default function ProblemDetail() {
       problemId: problem.id,
       code,
       language
+    }, {
+      onSuccess: (data) => {
+        if (data.status === "Accepted") {
+          toast({
+            title: "Success!",
+            description: "Your code was accepted.",
+            variant: "default",
+          });
+        } else {
+          toast({
+            title: "Result: " + data.status,
+            description: "The submission returned " + data.status,
+            variant: data.status === "Compilation Error" ? "destructive" : "default",
+          });
+        }
+      },
+      onError: () => {
+        toast({
+          title: "Error",
+          description: "Something went wrong with your submission.",
+          variant: "destructive",
+        });
+      }
     });
   };
 

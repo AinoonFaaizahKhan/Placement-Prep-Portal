@@ -183,6 +183,17 @@ async function seedDatabase() {
     });
   }
 
+  const student = await storage.getUserByUsername("student");
+  if (!student) {
+    const hashedPassword = await hashPassword("student");
+    await storage.createUser({
+      username: "student",
+      password: hashedPassword,
+      role: "student",
+      name: "Student User"
+    });
+  }
+
   const admin = await storage.getUserByUsername("admin");
   if (!admin) {
     const hashedPassword = await hashPassword("admin");
