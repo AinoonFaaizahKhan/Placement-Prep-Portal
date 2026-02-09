@@ -83,24 +83,26 @@ export class DatabaseStorage implements IStorage {
   async getSubmissions(userId?: number, problemId?: number): Promise<(Submission & { problemTitle: string })[]> {
     const query = db
       .select({
-        ...submissions,
+        id: submissions.id,
+        userId: submissions.userId,
+        problemId: submissions.problemId,
+        code: submissions.code,
+        language: submissions.language,
+        status: submissions.status,
+        output: submissions.output,
+        executionTime: submissions.executionTime,
+        memoryUsage: submissions.memoryUsage,
+        createdAt: submissions.createdAt,
         problemTitle: problems.title,
       })
       .from(submissions)
-      .innerJoin(problems, eq(submissions.problemId, problems.id))
-      .orderBy(desc(submissions.createdAt));
+      .innerJoin(problems, eq(submissions.problemId, problems.id));
 
     if (userId) {
       query.where(eq(submissions.userId, userId));
     }
     
-    // Note: Drizzle's where clause chaining might need careful handling if multiple conditions
-    // Ideally use explicit AND logic, but here simple chaining is OK or needs 'and()' helper
-    // However, if both present, we need 'and'. 
-    // Let's keep it simple: if problemId is passed, filter in memory or refine query.
-    // For now, let's just handle simple filters.
-    
-    const results = await query;
+    const results = await query.orderBy(desc(submissions.createdAt));
     if (userId && problemId) {
       return results.filter(s => s.userId === userId && s.problemId === problemId);
     }

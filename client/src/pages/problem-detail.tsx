@@ -119,7 +119,7 @@ export default function ProblemDetail() {
                       <div>
                         <p className={cn("font-medium text-sm", getStatusColor(sub.status))}>{sub.status}</p>
                         <p className="text-xs text-muted-foreground">
-                          {new Date(sub.createdAt).toLocaleString()}
+                          {sub.createdAt ? new Date(sub.createdAt).toLocaleString() : '-'}
                         </p>
                       </div>
                     </div>

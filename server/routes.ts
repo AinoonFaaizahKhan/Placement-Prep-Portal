@@ -113,7 +113,7 @@ export async function registerRoutes(
       status: result.status,
       output: result.output,
       executionTime: result.executionTime,
-      memoryUsage: 0, // Not measuring memory accurately yet
+      memoryUsage: 0,
     });
 
     res.status(201).json(submission);
