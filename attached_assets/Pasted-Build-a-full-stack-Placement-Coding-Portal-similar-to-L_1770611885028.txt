@@ -1,0 +1,207 @@
+Build a full-stack Placement Coding Portal similar to LeetCode, designed to help students practice coding problems, track performance, and prepare effectively for technical placements, with complete admin monitoring and analytics.
+
+Tech Stack Requirements
+
+Frontend: React.js
+
+Backend: Node.js with Express
+
+Code Execution Engine:
+
+Server-side code compilation and execution
+
+Supports C, C++, Java, and Python
+
+Secure execution with proper process isolation and resource limits
+
+Database: MySQL
+
+Deployment Environment: Local development using VS Code
+
+Authentication:
+
+JWT-based authentication
+
+Role-based access control (Student / Admin)
+
+Code Editor & Execution Requirements
+
+Integrated in-browser code editor
+
+Editor must be:
+
+Large and comfortable for long coding sessions
+
+Resizable or full-screen supported
+
+Language selection dropdown:
+
+C
+
+C++
+
+Java
+
+Python
+
+Core execution features:
+
+Compile and run submitted code
+
+Display program output
+
+Show compilation errors and runtime errors
+
+Display execution time
+
+Display memory usage
+
+Secure isolation of code execution to prevent system misuse
+
+Project Portability & Developer Experience
+
+Entire project must be:
+
+Downloadable as a ZIP file
+
+Easy to extract and run locally
+
+Fully compatible with VS Code
+
+Clear folder structure for:
+
+Frontend
+
+Backend
+
+Database
+
+Environment configuration files included (.env)
+
+Smooth setup for:
+
+Local development and testing
+
+Platform Features
+Public / Common Pages
+Landing Page
+
+Portal overview
+
+Key features
+
+Login / Get Started button
+
+Login Page
+
+Student login
+
+Admin / Placement staff login
+
+Role-based redirection after authentication
+
+Forgot Password Page (Optional)
+
+Username / Email input
+
+Password reset via admin or system workflow
+
+Student Pages
+Student Dashboard
+
+Total problems solved
+
+Accuracy rate
+
+Current streak and longest streak
+
+Leaderboard preview (Top 5 students)
+
+Recent coding activity
+
+Coding Practice Page
+
+List of coding problems
+
+Filter by:
+
+Topic
+
+Difficulty
+
+Company
+
+Integrated multi-language code editor
+
+Language selection
+
+Run and Submit options
+
+Company-wise Questions Page
+
+Company-specific interview coding questions
+
+Placement-oriented problem sets
+
+Code Submission / Result Page
+
+Program output
+
+Compilation errors / runtime errors
+
+Execution time
+
+Memory usage
+
+Submission status (Accepted / Wrong Answer / Error)
+
+Performance Tracking Page
+
+Solved vs unsolved problem statistics
+
+Progress tracking over time
+
+Language-wise usage statistics
+
+Leaderboard Page (Optional)
+
+Full leaderboard
+
+Highlight current student’s rank
+
+Admin / Placement Staff Pages
+Admin Dashboard
+
+Overall student participation
+
+Platform usage statistics
+
+Activity summary
+
+Student Management Page
+
+Register new students
+
+Assign login credentials
+
+Activate / deactivate student accounts
+
+Batch-wise student grouping
+
+Question Management Page
+
+Add, edit, and delete coding problems
+
+Tag questions by:
+
+Topic
+
+Difficulty
+
+Company
+
+Student Performance Monitoring Page
+
+Individual student performance analysis
+
+Batch-wise and overall performance tracking
