@@ -28,6 +28,26 @@ export default function ProblemDetail() {
   }
 
   const handleRun = (code: string, language: string) => {
+    setLastResult({ status: "Running...", output: "Executing code against first test case..." });
+    submit({
+      problemId: problem.id,
+      code,
+      language
+    }, {
+      onSuccess: (data) => {
+        setLastResult(data);
+        toast({
+          title: "Run Complete",
+          description: `Result: ${data.status}`,
+        });
+      },
+      onError: () => {
+        setLastResult({ status: "Error", output: "Failed to execute code." });
+      }
+    });
+  };
+
+  const handleSubmit = (code: string, language: string) => {
     setLastResult(null);
     submit({
       problemId: problem.id,
@@ -40,7 +60,6 @@ export default function ProblemDetail() {
           toast({
             title: "Success!",
             description: "Your code was accepted.",
-            variant: "default",
           });
         } else {
           toast({
@@ -152,6 +171,7 @@ export default function ProblemDetail() {
            <CodeEditor 
               initialLanguage="python" 
               onRun={handleRun} 
+              onSubmit={handleSubmit}
               isSubmitting={isSubmitting}
            />
          </div>

@@ -3,13 +3,14 @@ import { useState } from "react";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
-import { Play, Loader2, RotateCcw } from "lucide-react";
+import { Play, Loader2, RotateCcw, CheckCircle2 } from "lucide-react";
 
 interface CodeEditorProps {
   initialCode?: string;
   initialLanguage?: string;
   isSubmitting?: boolean;
   onRun: (code: string, language: string) => void;
+  onSubmit: (code: string, language: string) => void;
 }
 
 const TEMPLATES: Record<string, string> = {
@@ -20,7 +21,7 @@ const TEMPLATES: Record<string, string> = {
   c: `#include <stdio.h>\n\nint main() {\n    printf("Hello World\\n");\n    return 0;\n}`
 };
 
-export function CodeEditor({ initialCode, initialLanguage = "python", isSubmitting, onRun }: CodeEditorProps) {
+export function CodeEditor({ initialCode, initialLanguage = "python", isSubmitting, onRun, onSubmit }: CodeEditorProps) {
   const [language, setLanguage] = useState(initialLanguage);
   const [code, setCode] = useState(initialCode || TEMPLATES[initialLanguage]);
 
@@ -56,18 +57,33 @@ export function CodeEditor({ initialCode, initialLanguage = "python", isSubmitti
           </Button>
         </div>
 
-        <Button 
-          onClick={() => onRun(code, language)} 
-          disabled={isSubmitting}
-          className="bg-green-600 hover:bg-green-700 text-white font-semibold shadow-lg shadow-green-900/20"
-        >
-          {isSubmitting ? (
-            <Loader2 className="w-4 h-4 mr-2 animate-spin" />
-          ) : (
-            <Play className="w-4 h-4 mr-2 fill-current" />
-          )}
-          {isSubmitting ? "Running..." : "Run Code"}
-        </Button>
+        <div className="flex items-center gap-2">
+          <Button 
+            variant="outline"
+            onClick={() => onRun(code, language)} 
+            disabled={isSubmitting}
+            className="font-semibold"
+          >
+            {isSubmitting ? (
+              <Loader2 className="w-4 h-4 mr-2 animate-spin" />
+            ) : (
+              <Play className="w-4 h-4 mr-2" />
+            )}
+            Run
+          </Button>
+          <Button 
+            onClick={() => onSubmit(code, language)} 
+            disabled={isSubmitting}
+            className="bg-green-600 hover:bg-green-700 text-white font-semibold shadow-lg shadow-green-900/20"
+          >
+            {isSubmitting ? (
+              <Loader2 className="w-4 h-4 mr-2 animate-spin" />
+            ) : (
+              <CheckCircle2 className="w-4 h-4 mr-2" />
+            )}
+            Submit
+          </Button>
+        </div>
       </div>
 
       <Card className="flex-1 overflow-hidden border-0 shadow-xl shadow-black/20 ring-1 ring-white/10">
