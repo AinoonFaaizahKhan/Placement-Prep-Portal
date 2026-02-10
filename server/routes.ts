@@ -161,6 +161,7 @@ async function seedDatabase() {
       title: "Two Sum",
       description: "# Two Sum\n\nGiven an array of integers `nums` and an integer `target`, return indices of the two numbers such that they add up to `target`.\n\nYou may assume that each input would have exactly one solution, and you may not use the same element twice.\n\n**Example:**\n```\nInput: nums = [2,7,11,15], target = 9\nOutput: [0,1]\nExplanation: Because nums[0] + nums[1] == 9, we return [0, 1].\n```",
       difficulty: "Easy",
+      company: "Google",
       timeLimit: 1000,
       memoryLimit: 256,
       testCases: [
@@ -175,6 +176,7 @@ async function seedDatabase() {
       title: "Reverse String",
       description: "# Reverse String\n\nWrite a function that reverses a string.\n\n**Example:**\n```\nInput: s = \"hello\"\nOutput: \"olleh\"\n```",
       difficulty: "Easy",
+      company: "Amazon",
       timeLimit: 1000,
       memoryLimit: 256,
       testCases: [{ input: "hello", output: "olleh" }],

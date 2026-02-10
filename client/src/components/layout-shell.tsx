@@ -10,7 +10,8 @@ import {
   Menu,
   X,
   PlusCircle,
-  Users
+  Users,
+  Building2
 } from "lucide-react";
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
@@ -27,6 +28,7 @@ export default function LayoutShell({ children }: { children: React.ReactNode })
   const navItems = [
     { label: "Dashboard", href: "/dashboard", icon: LayoutDashboard },
     { label: "Problems", href: "/problems", icon: Code2 },
+    { label: "Companies", href: "/companies", icon: Building2 },
     { label: "Leaderboard", href: "/leaderboard", icon: Trophy },
   ];
 

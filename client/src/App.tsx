@@ -14,6 +14,7 @@ import ProblemDetail from "@/pages/problem-detail";
 import Leaderboard from "@/pages/leaderboard";
 import AdminProblems from "@/pages/admin-problems";
 import AdminStudents from "@/pages/admin-students";
+import Companies from "@/pages/companies";
 import LayoutShell from "@/components/layout-shell";
 
 function ProtectedRoute({ component: Component, adminOnly = false }: { component: React.ComponentType<any>, adminOnly?: boolean }) {
@@ -56,6 +57,9 @@ function Router() {
       </Route>
       <Route path="/problems/:id">
         <ProtectedRoute component={ProblemDetail} />
+      </Route>
+      <Route path="/companies">
+        <ProtectedRoute component={Companies} />
       </Route>
       <Route path="/leaderboard">
         <ProtectedRoute component={Leaderboard} />

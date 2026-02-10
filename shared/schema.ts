@@ -18,6 +18,7 @@ export const problems = pgTable("problems", {
   title: text("title").notNull(),
   description: text("description").notNull(), // Markdown supported
   difficulty: text("difficulty", { enum: ["Easy", "Medium", "Hard"] }).notNull(),
+  company: text("company"), // e.g., "Google", "Amazon"
   timeLimit: integer("time_limit").default(1000).notNull(), // ms
   memoryLimit: integer("memory_limit").default(256).notNull(), // MB
   testCases: jsonb("test_cases").$type<{input: string, output: string}[]>().notNull(),
