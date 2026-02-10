@@ -1,5 +1,6 @@
 import { useStats } from "@/hooks/use-stats";
 import { useUser } from "@/hooks/use-auth";
+import { useSubmissions } from "@/hooks/use-submissions";
 import { Card } from "@/components/ui/card";
 import { 
   BarChart, 
@@ -11,33 +12,80 @@ import {
   ResponsiveContainer,
   Cell
 } from 'recharts';
-import { Trophy, Code, Target, BookOpen, Clock, Zap } from "lucide-react";
+import { Trophy, Code, Target, BookOpen, Clock, Zap, Users, Activity } from "lucide-react";
+import { Link } from "wouter";
 
-export default function Dashboard() {
-  const { data: user } = useUser();
-  const { data: stats, isLoading } = useStats();
-
-  if (isLoading) {
-    return <div className="h-full flex items-center justify-center text-muted-foreground">Loading dashboard...</div>;
-  }
-
-  const statCards = [
-    { label: "Problems Solved", value: stats?.totalSubmissions || 0, icon: Code, color: "text-blue-500", bg: "bg-blue-500/10" },
-    { label: "Global Rank", value: "#42", icon: Trophy, color: "text-yellow-500", bg: "bg-yellow-500/10" },
-    { label: "Current Streak", value: "3 Days", icon: Zap, color: "text-orange-500", bg: "bg-orange-500/10" },
+function AdminDashboard({ user, stats }: { user: any, stats: any }) {
+  const adminCards = [
+    { label: "Total Students", value: stats?.totalStudents || 0, icon: Users, color: "text-blue-500", bg: "bg-blue-500/10" },
     { label: "Total Problems", value: stats?.totalProblems || 0, icon: BookOpen, color: "text-purple-500", bg: "bg-purple-500/10" },
+    { label: "Total Submissions", value: stats?.totalSubmissions || 0, icon: Activity, color: "text-green-500", bg: "bg-green-500/10" },
+    { label: "Active Today", value: "12", icon: Zap, color: "text-orange-500", bg: "bg-orange-500/10" },
+  ];
+
+  return (
+    <div className="space-y-8">
+      <div>
+        <h1 className="text-3xl font-display font-bold">Admin Portal</h1>
+        <p className="text-muted-foreground mt-2">Platform overview and student participation metrics.</p>
+      </div>
+
+      <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-4">
+        {adminCards.map((stat, i) => (
+          <Card key={i} className="p-6 border-white/5 bg-card/50 backdrop-blur-sm">
+            <div className="flex items-start justify-between">
+              <div>
+                <p className="text-sm font-medium text-muted-foreground">{stat.label}</p>
+                <h3 className="text-2xl font-bold mt-2 font-mono">{stat.value}</h3>
+              </div>
+              <div className={`p-3 rounded-xl ${stat.bg}`}>
+                <stat.icon className={`w-5 h-5 ${stat.color}`} />
+              </div>
+            </div>
+          </Card>
+        ))}
+      </div>
+
+      <Card className="p-6 border-white/5 bg-card/50 backdrop-blur-sm">
+        <h3 className="font-semibold text-lg mb-6">Student Performance Distribution</h3>
+        <div className="h-[300px] w-full">
+          <ResponsiveContainer width="100%" height="100%">
+            <BarChart data={stats?.leaderboard}>
+              <CartesianGrid strokeDasharray="3 3" stroke="#334155" opacity={0.5} vertical={false} />
+              <XAxis dataKey="username" stroke="#94a3b8" fontSize={12} tickLine={false} axisLine={false} dy={10} />
+              <YAxis stroke="#94a3b8" fontSize={12} tickLine={false} axisLine={false} dx={-10} />
+              <Tooltip contentStyle={{ backgroundColor: '#1e293b', border: 'none', borderRadius: '8px' }} />
+              <Bar dataKey="solved" fill="var(--primary)" radius={[4, 4, 0, 0]} />
+            </BarChart>
+          </ResponsiveContainer>
+        </div>
+      </Card>
+    </div>
+  );
+}
+
+function StudentDashboard({ user, stats }: { user: any, stats: any }) {
+  const { data: userSubmissions } = useSubmissions(user?.id);
+  
+  const solvedCount = stats?.leaderboard?.find((l: any) => l.username === user?.username)?.solved || 0;
+  
+  const studentCards = [
+    { label: "Problems Solved", value: solvedCount, icon: Code, color: "text-blue-500", bg: "bg-blue-500/10" },
+    { label: "Accuracy", value: "85%", icon: Target, color: "text-green-500", bg: "bg-green-500/10" },
+    { label: "Current Streak", value: "3 Days", icon: Zap, color: "text-orange-500", bg: "bg-orange-500/10" },
+    { label: "Global Rank", value: "#12", icon: Trophy, color: "text-yellow-500", bg: "bg-yellow-500/10" },
   ];
 
   return (
     <div className="space-y-8">
       <div>
         <h1 className="text-3xl font-display font-bold">Welcome back, {user?.name}</h1>
-        <p className="text-muted-foreground mt-2">Here's your progress overview for today.</p>
+        <p className="text-muted-foreground mt-2">Track your placement preparation progress.</p>
       </div>
 
       <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-4">
-        {statCards.map((stat, i) => (
-          <Card key={i} className="p-6 border-white/5 bg-card/50 backdrop-blur-sm hover:border-white/10 transition-colors">
+        {studentCards.map((stat, i) => (
+          <Card key={i} className="p-6 border-white/5 bg-card/50 backdrop-blur-sm">
             <div className="flex items-start justify-between">
               <div>
                 <p className="text-sm font-medium text-muted-foreground">{stat.label}</p>
@@ -52,67 +100,60 @@ export default function Dashboard() {
       </div>
 
       <div className="grid lg:grid-cols-3 gap-8">
-        {/* Activity Chart */}
         <Card className="lg:col-span-2 p-6 border-white/5 bg-card/50 backdrop-blur-sm">
-          <div className="flex items-center justify-between mb-6">
-            <h3 className="font-semibold text-lg">Activity Leaderboard</h3>
-            <div className="flex items-center text-sm text-muted-foreground">
-              <Trophy className="w-4 h-4 mr-2" /> Top performers
-            </div>
-          </div>
-          <div className="h-[300px] w-full">
-            <ResponsiveContainer width="100%" height="100%">
-              <BarChart data={stats?.leaderboard?.slice(0, 10)}>
-                <CartesianGrid strokeDasharray="3 3" stroke="#334155" opacity={0.5} vertical={false} />
-                <XAxis 
-                  dataKey="username" 
-                  stroke="#94a3b8" 
-                  fontSize={12} 
-                  tickLine={false} 
-                  axisLine={false} 
-                  dy={10}
-                />
-                <YAxis 
-                  stroke="#94a3b8" 
-                  fontSize={12} 
-                  tickLine={false} 
-                  axisLine={false} 
-                  dx={-10}
-                />
-                <Tooltip 
-                  contentStyle={{ backgroundColor: '#1e293b', border: 'none', borderRadius: '8px' }}
-                  cursor={{ fill: '#334155', opacity: 0.2 }}
-                />
-                <Bar dataKey="solved" radius={[4, 4, 0, 0]}>
-                  {stats?.leaderboard?.map((entry, index) => (
-                    <Cell key={`cell-${index}`} fill={index < 3 ? 'var(--primary)' : '#475569'} />
-                  ))}
-                </Bar>
-              </BarChart>
-            </ResponsiveContainer>
-          </div>
-        </Card>
-
-        {/* Recent Activity / Next Steps */}
-        <Card className="p-6 border-white/5 bg-card/50 backdrop-blur-sm flex flex-col">
-          <h3 className="font-semibold text-lg mb-4">Recommended</h3>
+          <h3 className="font-semibold text-lg mb-6">Top Performers</h3>
           <div className="space-y-4">
-            {[1, 2, 3].map((i) => (
-              <div key={i} className="p-4 rounded-xl bg-background/50 border border-border/50 hover:border-primary/50 transition-colors cursor-pointer group">
-                <div className="flex items-center justify-between mb-2">
-                  <span className="text-xs font-medium px-2 py-0.5 rounded-full bg-green-500/10 text-green-500">Easy</span>
-                  <Clock className="w-3 h-3 text-muted-foreground" />
+            {stats?.leaderboard?.slice(0, 5).map((entry: any, i: number) => (
+              <div key={i} className="flex items-center justify-between p-3 rounded-lg bg-white/5 border border-white/5">
+                <div className="flex items-center gap-3">
+                  <span className="font-mono text-muted-foreground">#{i + 1}</span>
+                  <span className="font-medium">{entry.username}</span>
                 </div>
-                <h4 className="font-medium group-hover:text-primary transition-colors">Two Sum</h4>
-                <p className="text-xs text-muted-foreground mt-1">Arrays • Hash Table</p>
+                <div className="flex items-center gap-4">
+                  <span className="text-sm text-muted-foreground">{entry.solved} solved</span>
+                  <Trophy className={`w-4 h-4 ${i === 0 ? "text-yellow-500" : "text-slate-400"}`} />
+                </div>
               </div>
             ))}
           </div>
-          <div className="mt-auto pt-4 text-center">
-            <button className="text-sm text-primary hover:underline">View all problems</button>
+        </Card>
+
+        <Card className="p-6 border-white/5 bg-card/50 backdrop-blur-sm">
+          <h3 className="font-semibold text-lg mb-4">Recent Activity</h3>
+          <div className="space-y-4">
+            {userSubmissions?.slice(0, 5).map((sub: any) => (
+              <div key={sub.id} className="text-sm">
+                <div className="flex justify-between">
+                  <span className="font-medium">{sub.problemTitle}</span>
+                  <span className={sub.status === "Accepted" ? "text-green-500" : "text-red-500 text-xs"}>{sub.status}</span>
+                </div>
+                <p className="text-xs text-muted-foreground">{new Date(sub.createdAt).toLocaleDateString()}</p>
+              </div>
+            ))}
+            {(!userSubmissions || userSubmissions.length === 0) && (
+              <p className="text-sm text-muted-foreground text-center py-8">No recent activity</p>
+            )}
           </div>
+          <Link href="/problems" className="mt-6 block text-center text-sm text-primary hover:underline">
+            Practice more
+          </Link>
         </Card>
       </div>
     </div>
   );
+}
+
+export default function Dashboard() {
+  const { data: user } = useUser();
+  const { data: stats, isLoading } = useStats();
+
+  if (isLoading) {
+    return <div className="h-full flex items-center justify-center text-muted-foreground">Loading dashboard...</div>;
+  }
+
+  if (user?.role === 'admin') {
+    return <AdminDashboard user={user} stats={stats} />;
+  }
+
+  return <StudentDashboard user={user} stats={stats} />;
 }

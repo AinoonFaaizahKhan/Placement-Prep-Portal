@@ -138,11 +138,12 @@ export async function registerRoutes(
   app.get(api.stats.get.path, async (req, res) => {
     const leaderboard = await storage.getLeaderboard();
     const problems = await storage.getProblems();
-    // Quick and dirty stats
+    const submissions = await storage.getSubmissions();
+    
     res.json({
-      totalStudents: leaderboard.length, // approximation
+      totalStudents: leaderboard.length,
       totalProblems: problems.length,
-      totalSubmissions: 0, // Need to add count method
+      totalSubmissions: submissions.length,
       leaderboard,
     });
   });
