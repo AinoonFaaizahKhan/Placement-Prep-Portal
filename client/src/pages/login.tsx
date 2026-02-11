@@ -1,3 +1,4 @@
+import{ useEffect } from "react";
 import { useState } from "react";
 import { useLogin, useUser } from "@/hooks/use-auth";
 import { useLocation } from "wouter";
@@ -18,14 +19,21 @@ export default function Login() {
   const { data: user } = useUser();
   const [_, setLocation] = useLocation();
 
-  if (user) {
-    setLocation("/dashboard");
-    return null;
-  }
+  const { register, handleSubmit, formState: { errors } } =
+    useForm<z.infer<typeof loginSchema>>({
+      resolver: zodResolver(loginSchema),
+    });
 
-  const { register, handleSubmit, formState: { errors } } = useForm<z.infer<typeof loginSchema>>({
-    resolver: zodResolver(loginSchema),
-  });
+  // redirect AFTER render, not during render
+ // add this at top
+
+ useEffect(() => {
+  if (user) {
+    setLocation("/dashboard"); // or "/dashboard"
+  }
+}, [user, setLocation]);
+
+
 
   const onSubmit = (data: z.infer<typeof loginSchema>) => {
     login(data);
@@ -36,7 +44,7 @@ export default function Login() {
       {/* Left Panel - Visuals */}
       <div className="hidden lg:flex flex-col justify-center items-center bg-gradient-to-br from-background via-card to-background relative overflow-hidden">
         <div className="absolute inset-0 bg-[url('https://images.unsplash.com/photo-1517694712202-14dd9538aa97?q=80&w=2070&auto=format&fit=crop')] bg-cover bg-center opacity-10 mix-blend-overlay"></div>
-        <div className="absolute w-[500px] h-[500px] bg-primary/20 rounded-full blur-[100px] -top-20 -left-20 animate-pulse duration-[5000ms]"></div>
+        <div className="absolute w-[500px] h-[500px] bg-primary/20 rounded-full blur-[100px] -top-20 -left-20 animate-pulse duration-500"></div>
         
         <div className="relative z-10 text-center p-12 max-w-lg">
           <div className="w-20 h-20 rounded-2xl bg-gradient-to-tr from-primary to-accent mx-auto mb-8 flex items-center justify-center shadow-2xl shadow-primary/30">

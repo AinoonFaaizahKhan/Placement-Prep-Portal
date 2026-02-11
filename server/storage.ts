@@ -1,9 +1,23 @@
+import { hashPassword } from "./auth";
 import { User, InsertUser, Problem, InsertProblem, Submission, InsertSubmission, users, problems, submissions } from "@shared/schema";
 import session from "express-session";
 import { db } from "./db";
 import { eq, desc, sql } from "drizzle-orm";
 import connectPg from "connect-pg-simple";
 import { pool } from "./db";
+
+function normalizeTestCases(
+  testCases: any
+): { input: string; output: string }[] {
+  if (!testCases) return [];
+
+  if (Array.isArray(testCases)) {
+    return testCases as { input: string; output: string }[];
+  }
+
+  return Object.values(testCases) as { input: string; output: string }[];
+}
+
 
 const PostgresSessionStore = connectPg(session);
 
@@ -48,9 +62,16 @@ export class DatabaseStorage implements IStorage {
   }
 
   async createUser(insertUser: InsertUser): Promise<User> {
-    const [user] = await db.insert(users).values(insertUser).returning();
+    const hashedPassword = await hashPassword(insertUser.password);
+  
+    const [user] = await db.insert(users).values({
+      ...insertUser,
+      password: hashedPassword,
+    }).returning();
+  
     return user;
   }
+  
 
   async getProblems(): Promise<Problem[]> {
     return db.select().from(problems).orderBy(problems.id);
@@ -62,14 +83,40 @@ export class DatabaseStorage implements IStorage {
   }
 
   async createProblem(problem: InsertProblem): Promise<Problem> {
-    const [newProblem] = await db.insert(problems).values(problem).returning();
+    const fixedProblem = {
+      ...problem,
+      testCases: normalizeTestCases(problem.testCases),
+    } satisfies InsertProblem;
+  
+    const [newProblem] = await db
+      .insert(problems)
+      .values(fixedProblem)
+      .returning();
+  
     return newProblem;
   }
-
-  async updateProblem(id: number, problem: Partial<InsertProblem>): Promise<Problem> {
-    const [updated] = await db.update(problems).set(problem).where(eq(problems.id, id)).returning();
+  
+  async updateProblem(
+    id: number,
+    problem: Partial<InsertProblem>
+  ): Promise<Problem> {
+    const fixedProblem = {
+      ...problem,
+      ...(problem.testCases && {
+        testCases: normalizeTestCases(problem.testCases),
+      }),
+    } satisfies Partial<InsertProblem>;
+  
+    const [updated] = await db
+      .update(problems)
+      .set(fixedProblem)
+      .where(eq(problems.id, id))
+      .returning();
+  
     return updated;
   }
+  
+  
 
   async deleteProblem(id: number): Promise<void> {
     await db.delete(problems).where(eq(problems.id, id));

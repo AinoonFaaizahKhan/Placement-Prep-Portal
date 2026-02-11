@@ -45,21 +45,24 @@ function AdminDashboard({ user, stats }: { user: any, stats: any }) {
           </Card>
         ))}
       </div>
+      <Card className="lg:col-span-2 p-6 border-white/5 bg-card/50 backdrop-blur-sm">
+          <h3 className="font-semibold text-lg mb-6">Top Performers</h3>
+          <div className="space-y-4">
+            {stats?.leaderboard?.slice(0, 5).map((entry: any, i: number) => (
+              <div key={i} className="flex items-center justify-between p-3 rounded-lg bg-white/5 border border-white/5">
+                <div className="flex items-center gap-3">
+                  <span className="font-mono text-muted-foreground">#{i + 1}</span>
+                  <span className="font-medium">{entry.username}</span>
+                </div>
+                <div className="flex items-center gap-4">
+                  <span className="text-sm text-muted-foreground">{entry.solved} solved</span>
+                  <Trophy className={`w-4 h-4 ${i === 0 ? "text-yellow-500" : "text-slate-400"}`} />
+                </div>
+              </div>
+            ))}
+          </div>
+        </Card>
 
-      <Card className="p-6 border-white/5 bg-card/50 backdrop-blur-sm">
-        <h3 className="font-semibold text-lg mb-6">Student Performance Distribution</h3>
-        <div className="h-[300px] w-full">
-          <ResponsiveContainer width="100%" height="100%">
-            <BarChart data={stats?.leaderboard}>
-              <CartesianGrid strokeDasharray="3 3" stroke="#334155" opacity={0.5} vertical={false} />
-              <XAxis dataKey="username" stroke="#94a3b8" fontSize={12} tickLine={false} axisLine={false} dy={10} />
-              <YAxis stroke="#94a3b8" fontSize={12} tickLine={false} axisLine={false} dx={-10} />
-              <Tooltip contentStyle={{ backgroundColor: '#1e293b', border: 'none', borderRadius: '8px' }} />
-              <Bar dataKey="solved" fill="var(--primary)" radius={[4, 4, 0, 0]} />
-            </BarChart>
-          </ResponsiveContainer>
-        </div>
-      </Card>
     </div>
   );
 }
@@ -95,7 +98,7 @@ function StudentDashboard({ user, stats }: { user: any, stats: any }) {
                 <stat.icon className={`w-5 h-5 ${stat.color}`} />
               </div>
             </div>
-          </Card>
+          </Card> 
         ))}
       </div>
 

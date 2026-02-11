@@ -84,16 +84,24 @@ export function setupAuth(app: Express) {
 
       req.login(user, (err) => {
         if (err) return next(err);
-        res.status(201).json(user);
+        const { password, ...safeUser } = user as any;
+        req.session.save(() => {
+          res.status(201).json(safeUser);
+        });
       });
+      
     } catch (err) {
       next(err);
     }
   });
 
   app.post("/api/auth/login", passport.authenticate("local"), (req, res) => {
-    res.status(200).json(req.user);
+    const { password, ...safeUser } = req.user as any;
+    req.session.save(() => {
+      res.status(200).json(safeUser);
+    });
   });
+  
 
   app.post("/api/auth/logout", (req, res, next) => {
     req.logout((err) => {
@@ -104,6 +112,9 @@ export function setupAuth(app: Express) {
 
   app.get("/api/user", (req, res) => {
     if (!req.isAuthenticated()) return res.sendStatus(401);
-    res.json(req.user);
+  
+    const { password, ...safeUser } = req.user as any;
+    res.json(safeUser);
   });
+  
 }
